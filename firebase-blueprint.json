@@ -1,0 +1,620 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user account profile isolated to its owner.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "description": "User email address (PII, owner-read only)."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "User display name."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user"],
+          "description": "Account role; client cannot self-elevate."
+        },
+        "organization": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional team or organization name."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": ["email", "displayName", "role", "organization", "createdAt", "updatedAt"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Testing project owned by a single user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "baseUrl": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 2048
+        },
+        "environmentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "environmentType": {
+          "type": "string",
+          "enum": ["development", "staging", "production"]
+        },
+        "defaultBrowser": {
+          "type": "string",
+          "enum": ["chromium", "firefox", "webkit"]
+        },
+        "defaultViewport": {
+          "type": "string",
+          "enum": ["desktop", "tablet", "mobile"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "description",
+        "baseUrl",
+        "environmentName",
+        "environmentType",
+        "defaultBrowser",
+        "defaultViewport",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Environment": {
+      "title": "Environment",
+      "description": "Target deployment environment configuration linked to a project.",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "ownerId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "type": {
+          "type": "string",
+          "enum": ["development", "staging", "production"]
+        },
+        "baseUrl": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 2048
+        },
+        "isDefault": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["projectId", "ownerId", "name", "type", "baseUrl", "isDefault", "notes", "createdAt", "updatedAt"]
+    },
+    "DiscoveryConfig": {
+      "title": "DiscoveryConfig",
+      "description": "Website discovery configuration per project for the upcoming Playwright discovery worker.",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "ownerId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "targetUrl": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 2048
+        },
+        "maxPages": {
+          "type": "integer"
+        },
+        "maxDepth": {
+          "type": "integer"
+        },
+        "allowedPaths": {
+          "type": "array"
+        },
+        "excludedPaths": {
+          "type": "array"
+        },
+        "followInternalLinks": {
+          "type": "boolean"
+        },
+        "includeSubdomains": {
+          "type": "boolean"
+        },
+        "requiresAuthentication": {
+          "type": "boolean"
+        },
+        "authMode": {
+          "type": "string",
+          "enum": ["none", "basic_ref", "session_ref", "oauth_ref"]
+        },
+        "browser": {
+          "type": "string",
+          "enum": ["chromium", "firefox", "webkit"]
+        },
+        "viewport": {
+          "type": "string",
+          "enum": ["desktop", "tablet", "mobile"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "projectId",
+        "ownerId",
+        "targetUrl",
+        "maxPages",
+        "maxDepth",
+        "allowedPaths",
+        "excludedPaths",
+        "followInternalLinks",
+        "includeSubdomains",
+        "requiresAuthentication",
+        "authMode",
+        "browser",
+        "viewport",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TestSuite": {
+      "title": "TestSuite",
+      "description": "Logical grouping of test cases within a project.",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "ownerId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["projectId", "ownerId", "name", "description", "createdAt", "updatedAt"]
+    },
+    "TestCase": {
+      "title": "TestCase",
+      "description": "Structured manual test case with ordered steps belonging to a suite and project.",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "suiteId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "ownerId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Functional", "UI", "API", "Accessibility", "Performance", "Security", "Regression", "Compatibility"]
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["low", "medium", "high", "critical"]
+        },
+        "preconditions": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "steps": {
+          "type": "array"
+        },
+        "expectedResults": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "projectId",
+        "suiteId",
+        "ownerId",
+        "name",
+        "description",
+        "category",
+        "priority",
+        "preconditions",
+        "steps",
+        "expectedResults",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TestRun": {
+      "title": "TestRun",
+      "description": "Server-produced automated test execution summary (read-only to client SDK).",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "ownerId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "status": {
+          "type": "string",
+          "enum": ["queued", "running", "completed", "failed", "cancelled"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["projectId", "ownerId", "name", "status", "createdAt"]
+    },
+    "TestResult": {
+      "title": "TestResult",
+      "description": "Server-produced individual test case result inside a run (read-only to client SDK).",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "runId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "testCaseId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "ownerId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "status": {
+          "type": "string",
+          "enum": ["passed", "failed", "skipped", "blocked"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["projectId", "runId", "testCaseId", "ownerId", "status", "createdAt"]
+    },
+    "Defect": {
+      "title": "Defect",
+      "description": "Defect record tracked against a project and optionally linked to a test case or run.",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "testCaseId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "testRunId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "ownerId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["low", "medium", "high", "critical"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "triaged", "in_progress", "resolved", "closed"]
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Functional", "UI", "API", "Accessibility", "Performance", "Security", "Regression", "Compatibility"]
+        },
+        "stepsToReproduce": {
+          "type": "string",
+          "maxLength": 3000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "projectId",
+        "ownerId",
+        "title",
+        "description",
+        "severity",
+        "status",
+        "category",
+        "stepsToReproduce",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Artifact": {
+      "title": "Artifact",
+      "description": "Metadata for evidence files stored in object storage (read-only to client SDK).",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "ownerId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "fileName": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "storagePath": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["projectId", "ownerId", "fileName", "storagePath", "createdAt"]
+    },
+    "Integration": {
+      "title": "Integration",
+      "description": "Non-secret metadata for connected integrations (read-only to client SDK until vault is configured).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "provider": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "status": {
+          "type": "string",
+          "enum": ["connected", "configured", "not_configured", "error"]
+        }
+      },
+      "required": ["ownerId", "provider", "label", "status"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Append-only audit trail entry scoped to the authenticated owner.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "projectId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "action": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "entityType": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "entityId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "action", "entityType", "entityId", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-private user profile containing email PII."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Root testing project documents owned by a single user."
+    },
+    "/environments/{environmentId}": {
+      "schema": { "$ref": "#/entities/Environment" },
+      "description": "Project deployment environments referencing an existing owner project."
+    },
+    "/discoveryConfigs/{projectId}": {
+      "schema": { "$ref": "#/entities/DiscoveryConfig" },
+      "description": "Per-project website discovery configuration keyed by projectId."
+    },
+    "/testSuites/{suiteId}": {
+      "schema": { "$ref": "#/entities/TestSuite" },
+      "description": "Test suites linked to an existing owner project."
+    },
+    "/testCases/{caseId}": {
+      "schema": { "$ref": "#/entities/TestCase" },
+      "description": "Structured manual test cases linked to an existing owner project and suite."
+    },
+    "/testRuns/{runId}": {
+      "schema": { "$ref": "#/entities/TestRun" },
+      "description": "Automated execution runs (owner read-only; writes reserved for worker service)."
+    },
+    "/testResults/{resultId}": {
+      "schema": { "$ref": "#/entities/TestResult" },
+      "description": "Individual execution results (owner read-only; writes reserved for worker service)."
+    },
+    "/defects/{defectId}": {
+      "schema": { "$ref": "#/entities/Defect" },
+      "description": "Tracked defects linked to an existing owner project."
+    },
+    "/artifacts/{artifactId}": {
+      "schema": { "$ref": "#/entities/Artifact" },
+      "description": "Evidence file metadata (owner read-only; writes reserved for worker service)."
+    },
+    "/integrations/{integrationId}": {
+      "schema": { "$ref": "#/entities/Integration" },
+      "description": "Integration status records (owner read-only; no plaintext credentials)."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Append-only owner-scoped audit log entries."
+    }
+  }
+}
