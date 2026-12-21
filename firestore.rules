@@ -1,4 +1,4 @@
-rules_version = '2';
+﻿rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -215,7 +215,13 @@ service cloud.firestore {
 
     // ---------- Users (PII strictly owner-only) ----------
     match /users/{userId} {
-      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow get: if isSignedIn() &&
+  isValidId(projectId) &&
+  (
+    !exists(/databases/$(database)/documents/discoveryConfigs/$(projectId))
+      ? ownsProject(projectId)
+      : existing().ownerId == request.auth.uid
+  );
       allow list: if false;
       allow create: if isSignedIn() &&
         isValidId(userId) &&
@@ -241,7 +247,14 @@ service cloud.firestore {
 
     // ---------- Projects ----------
     match /projects/{projectId} {
-      allow get: if isSignedIn() && isValidId(projectId) && existing().ownerId == request.auth.uid;
+      allow get: if isSignedIn() &&
+  isValidId(projectId) &&
+  (
+    (!exists(/databases/$(database)/documents/discoveryConfigs/$(projectId)) &&
+      ownsProject(projectId)) ||
+    (exists(/databases/$(database)/documents/discoveryConfigs/$(projectId)) &&
+      existing().ownerId == request.auth.uid)
+  );
       allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
       allow create: if isVerified() &&
         isValidId(projectId) &&
@@ -300,7 +313,14 @@ service cloud.firestore {
 
     // ---------- Discovery Configurations (1 doc per projectId) ----------
     match /discoveryConfigs/{projectId} {
-      allow get: if isSignedIn() && isValidId(projectId) && existing().ownerId == request.auth.uid;
+      allow get: if isSignedIn() &&
+  isValidId(projectId) &&
+  (
+    (!exists(/databases/$(database)/documents/discoveryConfigs/$(projectId)) &&
+      ownsProject(projectId)) ||
+    (exists(/databases/$(database)/documents/discoveryConfigs/$(projectId)) &&
+      existing().ownerId == request.auth.uid)
+  );
       allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
       allow create: if isVerified() &&
         isValidId(projectId) &&
@@ -477,3 +497,4 @@ service cloud.firestore {
     }
   }
 }
+

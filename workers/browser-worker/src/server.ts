@@ -223,9 +223,9 @@ export function createWorkerApp(options: { secret?: string } = {}) {
 const isMain = process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url;
 if (isMain) {
   const app = createWorkerApp();
-  app.listen(workerConfig.port, '0.0.0.0', () => {
+  app.listen(workerConfig.port, '127.0.0.1', () => {
     console.log(
-      `Z-Test Playwright browser worker listening on http://0.0.0.0:${workerConfig.port} (chromiumReady=${Boolean(
+      `Z-Test Playwright browser worker listening on http://127.0.0.1:${workerConfig.port} (chromiumReady=${Boolean(
         workerConfig.executablePath
       )}, secretSet=${workerConfig.secret.length > 0})`
     );

@@ -92,7 +92,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     const unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
-      setUser(nextUser);
+    console.log('[Z-Test Auth] Current UID:', nextUser?.uid);
+    setUser(nextUser);
       if (nextUser) {
         await loadProfile(nextUser);
       } else {
